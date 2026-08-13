@@ -1,5 +1,7 @@
 # HaizhuProxy
 
+> **English** | [简体中文](./README.zh-CN.md)
+
 > Premium global proxy distribution platform — CDK redemption, multi-country node extraction, real-time traffic metering, and a floating Telegram support widget.
 
 HaizhuProxy is a commercial-grade proxy management and distribution system. Users register, purchase a CDK from an authorized external shop, redeem it in their console for traffic/node balance, then extract HTTP / HTTPS / SOCKS5 proxies by country — with live traffic metering, quota enforcement, and dynamic API access. Admins import nodes (or wire upstream providers via adapters), generate CDK batches, monitor traffic, and configure the Telegram support bot.
