@@ -60,12 +60,14 @@ export async function buildServer(): Promise<FastifyInstance> {
     max: env.RATE_LIMIT_API_PER_MIN,
     timeWindow: "1 minute",
     redis: getRedis() as any,
-    keyGenerator: (req) => {
-      const principal = (req as any).principal;
+    keyGenerator: (req: any) => {
+      const principal = req.principal;
       if (principal) return `rl:user:${principal.id}`;
       return `rl:ip:${getClientIp(req)}`;
     },
-    skip: (req) => req.url.startsWith("/internal/health") || req.url.startsWith("/api/docs"),
+    // @fastify/rate-limit types don't expose `skip` in all versions; cast to
+    // satisfy tsc while keeping the runtime behavior.
+    ...({ skip: (req: any) => req.url.startsWith("/internal/health") || req.url.startsWith("/api/docs") } as object),
   });
 
   await app.register(swagger, {

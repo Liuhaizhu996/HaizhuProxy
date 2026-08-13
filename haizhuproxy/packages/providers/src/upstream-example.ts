@@ -51,6 +51,7 @@ async function assertPublicHost(host: string): Promise<void> {
 }
 
 class UpstreamExampleAdapter extends BaseProxyProviderAdapter {
+  readonly slug = "upstream-example";
   private authToken: string | null = null;
 
   async authenticate(): Promise<void> {

@@ -2,8 +2,7 @@
 import { hash, verify, Algorithm } from "@node-rs/argon2";
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { AppError, ErrorCode } from "@haizhu/shared";
-import type { UserRole } from "@haizhu/contracts";
-import { ADMIN_ROLES, ADMIN_WRITE_ROLES } from "@haizhu/contracts";
+import { UserRole, ADMIN_ROLES, ADMIN_WRITE_ROLES } from "@haizhu/contracts";
 
 const ARGON2_OPTIONS = {
   algorithm: Algorithm.Argon2id,
@@ -127,7 +126,7 @@ export interface Principal {
   scopes?: string[]; // for API key principals
 }
 
-export function requireRole(principal: Principal | null, ...allowed: UserRole[]): asserts principal is Principal {
+export function requireRole(principal: Principal | null | undefined, ...allowed: UserRole[]): asserts principal is Principal {
   if (!principal) {
     throw new AppError(ErrorCode.Unauthorized, "Authentication required", 401);
   }
@@ -139,7 +138,7 @@ export function requireRole(principal: Principal | null, ...allowed: UserRole[])
   }
 }
 
-export function requireAdmin(principal: Principal | null): asserts principal is Principal {
+export function requireAdmin(principal: Principal | null | undefined): asserts principal is Principal {
   if (!principal) {
     throw new AppError(ErrorCode.Unauthorized, "Authentication required", 401);
   }
@@ -151,7 +150,7 @@ export function requireAdmin(principal: Principal | null): asserts principal is 
   }
 }
 
-export function requireAdminWrite(principal: Principal | null): asserts principal is Principal {
+export function requireAdminWrite(principal: Principal | null | undefined): asserts principal is Principal {
   requireAdmin(principal);
   if (!ADMIN_WRITE_ROLES.has(principal.role)) {
     throw new AppError(ErrorCode.ForbiddenRole, "Write access required", 403, {
@@ -160,7 +159,7 @@ export function requireAdminWrite(principal: Principal | null): asserts principa
   }
 }
 
-export function requireScope(principal: Principal | null, scope: string): asserts principal is Principal {
+export function requireScope(principal: Principal | null | undefined, scope: string): asserts principal is Principal {
   if (!principal) {
     throw new AppError(ErrorCode.Unauthorized, "Authentication required", 401);
   }

@@ -26,9 +26,17 @@ export async function adminSettingsRoutes(app: FastifyInstance): Promise<void> {
   // ─── PUT /admin/settings/store ──────────────────────────────────────────
   app.put("/admin/settings/store", { preHandler: [app.authenticate, async (req, _r) => requireAdminWrite(req.principal)] }, async (req, reply) => {
     const input = StoreConfigSchema.parse(req.body);
-    await setStoreConfig(input, req.principal!.id);
-    await app.audit(req, "settings.update", "system_setting", "store", input);
-    return ok(reply, input);
+    const config = {
+      enabled: input.enabled,
+      buttonText: input.buttonText,
+      primaryUrl: input.primaryUrl,
+      backupUrl: input.backupUrl ?? "",
+      primaryName: input.primaryName ?? "",
+      backupName: input.backupName ?? "",
+    };
+    await setStoreConfig(config, req.principal!.id);
+    await app.audit(req, "settings.update", "system_setting", "store", config);
+    return ok(reply, config);
   });
 
   // ─── GET /admin/settings/telegram ───────────────────────────────────────

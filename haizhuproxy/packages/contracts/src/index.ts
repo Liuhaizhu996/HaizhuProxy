@@ -2,6 +2,24 @@
 export * from "./enums";
 export * from "./schemas";
 
+// Import enum types for local use in the interface definitions below.
+// `export *` only forwards re-exports to consumers; it does NOT bring the
+// names into this module's scope.
+import type {
+  UserRole,
+  UserStatus,
+  NodeProtocol,
+  NodeType,
+  NodeStatus,
+  MeteringMode,
+  CdkProduct,
+  CdkStatus,
+  EndpointStatus,
+  SessionType,
+  ConversationStatus,
+  MessageFrom,
+} from "./enums";
+
 // ─── Response envelope types ───────────────────────────────────────────────
 
 export interface ApiSuccess<T> {

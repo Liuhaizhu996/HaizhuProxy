@@ -1,6 +1,6 @@
 // cdk.ts — CDK batch + CDK + redemption repository (transactional, idempotent).
 import type { PoolClient } from "pg";
-import { query, withTransaction } from "../client.js";
+import { query, withTransaction, asQueryable } from "../client.js";
 import type { CdkProduct, CdkStatus } from "@haizhu/contracts";
 
 export interface CdkBatchRow {
@@ -108,7 +108,7 @@ export async function bulkInsertCdks(rows: Array<{
 }
 
 export async function findCdkByCode(code: string, client?: PoolClient): Promise<CdkRow | null> {
-  const q = client ?? { query };
+  const q = asQueryable(client);
   const res = await q.query<any>("SELECT * FROM cdks WHERE code = $1", [code]);
   return res.rows[0] || null;
 }

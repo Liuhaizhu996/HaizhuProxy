@@ -4,6 +4,41 @@ import { loadEnv } from "@haizhu/config";
 
 let pool: Pool | null = null;
 
+/**
+ * Minimal query-capable target. Both `PoolClient` and a `{ query }` wrapper
+ * satisfy this interface, so repository functions can accept either without
+ * TypeScript complaining about incompatible overloaded signatures.
+ */
+export interface Queryable {
+  query<T extends pg.QueryResultRow = pg.QueryResultRow>(
+    text: string,
+    params?: unknown[]
+  ): Promise<pg.QueryResult<T>>;
+}
+
+/** Wrap the standalone `query` function in an object that satisfies Queryable. */
+function standaloneQuery(): Queryable {
+  return {
+    query<T extends pg.QueryResultRow = pg.QueryResultRow>(
+      text: string,
+      params?: unknown[]
+    ): Promise<pg.QueryResult<T>> {
+      return query<T>(text, params);
+    },
+  };
+}
+
+/**
+ * Coerce an optional PoolClient into a Queryable. Use this in repository
+ * functions that accept `client?: PoolClient` for transaction support:
+ *
+ *   const q = asQueryable(client);
+ *   await q.query<...>(...);
+ */
+export function asQueryable(client?: PoolClient): Queryable {
+  return client ?? standaloneQuery();
+}
+
 export function getPool(): Pool {
   if (pool) return pool;
   const env = loadEnv();

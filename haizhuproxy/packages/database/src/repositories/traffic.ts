@@ -1,6 +1,6 @@
 // traffic.ts — Traffic wallet + ledger repository (transactional).
 import type { PoolClient } from "pg";
-import { query, withTransaction } from "../client.js";
+import { query, withTransaction, asQueryable } from "../client.js";
 import type { LedgerReason } from "@haizhu/contracts";
 
 export interface TrafficWalletRow {
@@ -16,7 +16,7 @@ export interface TrafficWalletRow {
 }
 
 export async function findWalletByUserAndGrant(userId: string, grantType: string, client?: PoolClient): Promise<TrafficWalletRow | null> {
-  const q = client ?? { query };
+  const q = asQueryable(client);
   const res = await q.query<any>(
     "SELECT * FROM traffic_wallets WHERE user_id = $1 AND grant_type = $2 FOR UPDATE",
     [userId, grantType]
@@ -160,7 +160,7 @@ export async function recordUsage(input: {
   requests: number;
   client?: PoolClient;
 }): Promise<void> {
-  const q = input.client ?? { query };
+  const q = asQueryable(input.client);
   await q.query<any>(
     `INSERT INTO traffic_usage (user_id, bucket_hour, upload_bytes, download_bytes, total_bytes, connections, requests)
      VALUES ($1, $2, $3, $4, $5, $6, $7)

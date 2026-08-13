@@ -125,6 +125,7 @@ export async function adminUserRoutes(app: FastifyInstance): Promise<void> {
           [walletId, id]
         );
         wallet = res.rows[0];
+        if (!wallet) throw new AppError(ErrorCode.Internal, "Failed to create wallet", 500);
       }
       if (input.deltaBytes > 0) {
         await creditWallet({
