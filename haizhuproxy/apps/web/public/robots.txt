@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# HaizhuProxy — public site
+# Disallow console + admin from indexing
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/

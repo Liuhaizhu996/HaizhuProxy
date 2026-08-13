@@ -1,0 +1,53 @@
+# .dockerignore — keep Docker build contexts small.
+
+# Node / build artifacts
+**/node_modules
+**/.next
+**/dist
+**/build
+**/out
+**/coverage
+**/.turbo
+**/.cache
+
+# Go build artifacts
+apps/gateway/gateway
+apps/gateway/gateway-test
+**/*.exe
+**/*.test
+
+# VCS & docs (docs are copied by some images but ignore .git)
+.git
+.gitignore
+.github
+.husky
+
+# Env & secrets — NEVER bake into images
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.local
+
+# IDE & OS
+.vscode
+.idea
+.DS_Store
+*.swp
+*~
+
+# Docker (compose file isn't needed inside images, but Dockerfiles + entrypoints ARE)
+docker-compose.yml
+docker/Dockerfile.*
+
+# Misc
+*.md
+!README.md
+!PRODUCT.md
+!DESIGN.md
+!ARCHITECTURE.md
+!API.md
+!SECURITY.md
+docs/acceptance/
+npm-debug.log*
+yarn-error.log*

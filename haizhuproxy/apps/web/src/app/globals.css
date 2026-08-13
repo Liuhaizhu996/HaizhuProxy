@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* HaizhuProxy — "Network Operations Center" premium dark theme.
+       Emerald = online/active node signal. Amber = traffic/bandwidth signal. */
+    --background: 165 30% 5%;
+    --foreground: 150 18% 92%;
+
+    --card: 162 26% 7%;
+    --card-foreground: 150 18% 92%;
+
+    --popover: 162 28% 6%;
+    --popover-foreground: 150 18% 92%;
+
+    --primary: 158 84% 46%;
+    --primary-foreground: 162 60% 6%;
+
+    --secondary: 158 30% 14%;
+    --secondary-foreground: 150 18% 92%;
+
+    --muted: 158 18% 14%;
+    --muted-foreground: 152 12% 62%;
+
+    --accent: 158 84% 46%;
+    --accent-foreground: 162 60% 6%;
+
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 72% 45%;
+    --success-foreground: 162 60% 6%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 30 50% 8%;
+
+    --traffic: 38 92% 50%;
+    --traffic-foreground: 30 50% 8%;
+
+    --border: 158 20% 16%;
+    --input: 158 20% 16%;
+    --ring: 158 84% 46%;
+
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 9999px;
+    border: 2px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
+  }
+}
+
+@layer components {
+  .container-tight {
+    @apply mx-auto w-full max-w-7xl px-6;
+  }
+  .text-gradient {
+    @apply bg-gradient-to-br from-foreground via-foreground to-primary bg-clip-text text-transparent;
+  }
+  .text-gradient-primary {
+    @apply bg-gradient-to-r from-primary to-emerald-300 bg-clip-text text-transparent;
+  }
+  .card-surface {
+    @apply rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm;
+  }
+  .glass {
+    @apply border border-white/10 bg-white/[0.03] backdrop-blur-xl;
+  }
+  /* Glow used sparingly on primary CTAs and key live indicators */
+  .glow-primary {
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.3),
+      0 8px 30px -8px hsl(var(--primary) / 0.45);
+  }
+  .grid-bg {
+    background-image: theme("backgroundImage.grid-faint");
+    background-size: 56px 56px;
+  }
+  .dot-bg {
+    background-image: radial-gradient(
+      hsl(var(--border)) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+}
+
+@layer utilities {
+  .animate-in-fade {
+    animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .mask-fade-r {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      black 70%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, black 70%, transparent 100%);
+  }
+  .mask-fade-edges {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

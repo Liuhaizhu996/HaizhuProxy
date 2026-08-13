@@ -1,0 +1,53 @@
+# docker/Dockerfile.api — Control Plane API (apps/api)
+# Node 22+ runs TypeScript directly via --experimental-strip-types, so no
+# build step is needed. We copy the whole monorepo source and install deps.
+
+FROM node:22-alpine AS deps
+WORKDIR /app
+
+# Install openssl (used by entrypoint to wait on Postgres) and curl for
+# healthchecks.
+RUN apk add --no-cache openssl curl
+
+# Copy workspace manifests.
+COPY package.json package-lock.json* ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/worker/package.json ./apps/worker/
+COPY apps/web/package.json ./apps/web/
+COPY packages/auth/package.json ./packages/auth/
+COPY packages/config/package.json ./packages/config/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/database/package.json ./packages/database/
+COPY packages/providers/package.json ./packages/providers/
+COPY packages/shared/package.json ./packages/shared/
+
+RUN npm ci --no-audit --no-fund
+
+# ─── runtime ───────────────────────────────────────────────────────────
+FROM node:22-alpine AS runtime
+WORKDIR /app
+
+RUN apk add --no-cache openssl curl tini netcat-openbsd && \
+    addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 api
+
+# Bring installed deps + all source.
+COPY --from=deps --chown=api:nodejs /app/node_modules ./node_modules
+COPY --from=deps --chown=api:nodejs /app/apps/api/node_modules ./apps/api/node_modules
+COPY --chown=api:nodejs . .
+
+# Entrypoint waits for Postgres, runs migrations, then starts the API.
+COPY --chown=api:nodejs docker/entrypoint.api.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+USER api
+
+ENV NODE_ENV=production
+ENV API_PORT=4000
+EXPOSE 4000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+  CMD curl -fsS http://127.0.0.1:4000/health || exit 1
+
+ENTRYPOINT ["/sbin/tini", "--", "/entrypoint.sh"]
+CMD ["node", "--experimental-strip-types", "apps/api/src/server.ts"]
