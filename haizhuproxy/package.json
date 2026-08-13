@@ -1,0 +1,37 @@
+{
+  "name": "haizhuproxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HaizhuProxy — premium global proxy distribution platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace apps/web run dev",
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:worker": "npm --workspace apps/worker run dev",
+    "dev:gateway": "cd apps/gateway && go run ./cmd/gateway",
+    "build:web": "npm --workspace apps/web run build",
+    "build:gateway": "cd apps/gateway && go build -o ../../dist/gateway ./cmd/gateway",
+    "lint:web": "npm --workspace apps/web run lint",
+    "lint:api": "npm --workspace apps/api run lint",
+    "typecheck:web": "npm --workspace apps/web run typecheck",
+    "typecheck:api": "npm --workspace apps/api run typecheck",
+    "typecheck:worker": "npm --workspace apps/worker run typecheck",
+    "test:gateway": "cd apps/gateway && go test ./...",
+    "build": "npm run build:web",
+    "typecheck": "npm run typecheck:web && npm run typecheck:api && npm run typecheck:worker",
+    "db:migrate": "npm --workspace @haizhu/database run migrate",
+    "db:migrate:status": "npm --workspace @haizhu/database run migrate:status",
+    "db:seed": "npm --workspace @haizhu/database run seed",
+    "create-admin": "node --experimental-strip-types scripts/create-admin.ts",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
