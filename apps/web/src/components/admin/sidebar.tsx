@@ -17,35 +17,46 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface NavItem {
   href: string;
-  label: string;
+  labelKey:
+    | "admin.dashboard"
+    | "admin.users"
+    | "admin.cdk"
+    | "admin.nodes"
+    | "admin.shops"
+    | "admin.traffic"
+    | "admin.bot"
+    | "admin.settings";
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/cdk", label: "CDK Management", icon: KeyRound },
-  { href: "/admin/nodes", label: "Nodes", icon: Globe2 },
-  { href: "/admin/shops", label: "Shop Links", icon: ShoppingBag },
-  { href: "/admin/traffic", label: "Traffic Monitor", icon: Activity },
-  { href: "/admin/bot", label: "Telegram Bot", icon: Bot },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin", labelKey: "admin.dashboard", icon: LayoutDashboard },
+  { href: "/admin/users", labelKey: "admin.users", icon: Users },
+  { href: "/admin/cdk", labelKey: "admin.cdk", icon: KeyRound },
+  { href: "/admin/nodes", labelKey: "admin.nodes", icon: Globe2 },
+  { href: "/admin/shops", labelKey: "admin.shops", icon: ShoppingBag },
+  { href: "/admin/traffic", labelKey: "admin.traffic", icon: Activity },
+  { href: "/admin/bot", labelKey: "admin.bot", icon: Bot },
+  { href: "/admin/settings", labelKey: "admin.settings", icon: Settings },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const { t } = useI18n();
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/30 lg:flex">
-      <div className="flex h-16 items-center gap-2 border-b border-border px-5">
+      <div className="flex h-16 items-center justify-between gap-2 border-b border-border px-5">
         <Logo />
         <Badge variant="warning" className="gap-1">
-          <ShieldCheck className="h-3 w-3" /> Admin
+          <ShieldCheck className="h-3 w-3" /> {t("admin.badge")}
         </Badge>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -65,12 +76,13 @@ export function AdminSidebar() {
               )}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           );
         })}
       </nav>
-      <div className="border-t border-border p-3">
+      <div className="space-y-2 border-t border-border p-3">
+        <LocaleSwitcher className="w-full justify-center" />
         <Button
           asChild
           variant="ghost"
@@ -79,7 +91,7 @@ export function AdminSidebar() {
         >
           <Link href="/">
             <ChevronLeft className="h-4 w-4" />
-            Back to site
+            {t("common.back")}
           </Link>
         </Button>
       </div>
@@ -89,6 +101,7 @@ export function AdminSidebar() {
 
 export function AdminMobileNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
   return (
     <div className="lg:hidden">
@@ -98,7 +111,7 @@ export function AdminMobileNav() {
         onClick={() => setOpen((o) => !o)}
         className="gap-2"
       >
-        <ShieldCheck className="h-4 w-4 text-warning" /> Admin menu
+        <ShieldCheck className="h-4 w-4 text-warning" /> {t("admin.menu")}
       </Button>
       {open && (
         <div className="absolute left-4 right-4 z-40 mt-2 rounded-xl border border-border bg-popover p-2 shadow-xl">
@@ -117,7 +130,7 @@ export function AdminMobileNav() {
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             );
           })}

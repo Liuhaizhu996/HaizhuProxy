@@ -18,13 +18,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -43,9 +36,11 @@ import { NODES } from "@/lib/data";
 import type { NodeProtocol, NodeType } from "@/lib/types";
 import { CountryFlag } from "@/components/brand/country-flag";
 import { StatusDot } from "@/components/brand/status-dot";
+import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 
 export default function AdminNodesPage() {
+  const { t } = useI18n();
   const [list, setList] = React.useState(NODES);
   const [query, setQuery] = React.useState("");
   const [importOpen, setImportOpen] = React.useState(false);
@@ -86,12 +81,12 @@ export default function AdminNodesPage() {
     });
     setBulk("");
     setImportOpen(false);
-    toast.success(`Imported ${added} nodes`);
+    toast.success(t("nodes.imported").replace("{n}", String(added)));
   };
 
   return (
     <>
-      <AdminTopbar title="Nodes" />
+      <AdminTopbar title={t("nodes.title")} />
       <main className="flex-1 space-y-6 p-4 sm:p-6">
         <Card>
           <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -100,7 +95,7 @@ export default function AdminNodesPage() {
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search nodes…"
+                placeholder={t("nodes.search")}
                 className="pl-9"
               />
             </div>
@@ -108,14 +103,14 @@ export default function AdminNodesPage() {
               <Dialog open={importOpen} onOpenChange={setImportOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Upload className="h-4 w-4" /> Bulk import
+                    <Upload className="h-4 w-4" /> {t("nodes.bulkImport")}
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Bulk import nodes</DialogTitle>
+                    <DialogTitle>{t("nodes.importTitle")}</DialogTitle>
                     <DialogDescription>
-                      One node per line. Format:{" "}
+                      {t("nodes.importDesc")}{" "}
                       <code className="font-mono">country,city,type,protocol,host,port</code>
                     </DialogDescription>
                   </DialogHeader>
@@ -123,19 +118,19 @@ export default function AdminNodesPage() {
                     rows={6}
                     value={bulk}
                     onChange={(e) => setBulk(e.target.value)}
-                    placeholder="US,Ashburn,residential,SOCKS5,us-res.ash01.haizhu.net,10000"
+                    placeholder={t("nodes.importPlaceholder")}
                     className="font-mono text-xs"
                   />
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setImportOpen(false)}>
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
-                    <Button onClick={importNodes}>Import</Button>
+                    <Button onClick={importNodes}>{t("common.import")}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
               <Button size="sm">
-                <Plus className="h-4 w-4" /> Add node
+                <Plus className="h-4 w-4" /> {t("nodes.addNode")}
               </Button>
             </div>
           </CardContent>
@@ -146,14 +141,14 @@ export default function AdminNodesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-5">Node</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Protocol</TableHead>
-                  <TableHead>Endpoint</TableHead>
-                  <TableHead>Latency</TableHead>
-                  <TableHead>Uptime</TableHead>
-                  <TableHead>Load</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="pl-5">{t("nodes.col.node")}</TableHead>
+                  <TableHead>{t("nodes.col.type")}</TableHead>
+                  <TableHead>{t("nodes.col.protocol")}</TableHead>
+                  <TableHead>{t("nodes.col.endpoint")}</TableHead>
+                  <TableHead>{t("nodes.col.latency")}</TableHead>
+                  <TableHead>{t("nodes.col.uptime")}</TableHead>
+                  <TableHead>{t("nodes.col.load")}</TableHead>
+                  <TableHead>{t("nodes.col.status")}</TableHead>
                   <TableHead className="pr-5" />
                 </TableRow>
               </TableHeader>
@@ -188,9 +183,9 @@ export default function AdminNodesPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem><Edit className="h-4 w-4" /> Edit</DropdownMenuItem>
+                          <DropdownMenuItem><Edit className="h-4 w-4" /> {t("common.edit")}</DropdownMenuItem>
                           <DropdownMenuItem destructive>
-                            <Trash2 className="h-4 w-4" /> Delete
+                            <Trash2 className="h-4 w-4" /> {t("common.delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

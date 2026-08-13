@@ -4,42 +4,45 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Github, Send, Twitter } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-
-const COLUMNS = [
-  {
-    title: "Product",
-    links: [
-      { label: "Products", href: "/products" },
-      { label: "Locations", href: "/locations" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Console", href: "/dashboard" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Documentation", href: "/docs" },
-      { label: "API Reference", href: "/api-docs" },
-      { label: "FAQ", href: "/faq" },
-      { label: "Status", href: "/#features" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/" },
-      { label: "Contact", href: "/" },
-      { label: "Terms", href: "/" },
-      { label: "Privacy", href: "/" },
-    ],
-  },
-];
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { useI18n } from "@/lib/i18n";
 
 export function SiteFooter() {
   const pathname = usePathname();
+  const { t } = useI18n();
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
     return null;
   }
+
+  const columns = [
+    {
+      title: t("footer.product"),
+      links: [
+        { label: t("nav.products"), href: "/products" },
+        { label: t("nav.locations"), href: "/locations" },
+        { label: t("nav.pricing"), href: "/pricing" },
+        { label: t("footer.console"), href: "/dashboard" },
+      ],
+    },
+    {
+      title: t("footer.resources"),
+      links: [
+        { label: t("footer.documentation"), href: "/docs" },
+        { label: t("footer.apiReference"), href: "/api-docs" },
+        { label: t("nav.faq"), href: "/faq" },
+        { label: t("footer.status"), href: "/#features" },
+      ],
+    },
+    {
+      title: t("footer.company"),
+      links: [
+        { label: t("footer.about"), href: "/" },
+        { label: t("footer.contact"), href: "/" },
+        { label: t("footer.terms"), href: "/" },
+        { label: t("footer.privacy"), href: "/" },
+      ],
+    },
+  ];
 
   return (
     <footer className="border-t border-border bg-background">
@@ -48,8 +51,7 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <Logo />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-              Premium global proxy network. Redeem CDKs, extract proxies by
-              country, and meter traffic in real time.
+              {t("footer.tagline")}
             </p>
             <div className="mt-5 flex items-center gap-3">
               <a
@@ -82,7 +84,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.title}>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {col.title}
@@ -105,11 +107,14 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} HaizhuProxy. All rights reserved.
+            © {new Date().getFullYear()} HaizhuProxy. {t("footer.rights")}
           </p>
-          <p className="font-mono text-xs text-muted-foreground">
-            v1.0.0 · 195+ countries · 99.95% uptime
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="font-mono text-xs text-muted-foreground">
+              v1.0.0 · 195+ countries · 99.95% uptime
+            </p>
+            <LocaleSwitcher />
+          </div>
         </div>
       </div>
     </footer>

@@ -17,35 +17,48 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 interface NavItem {
   href: string;
-  label: string;
+  labelKey:
+    | "dash.overview"
+    | "dash.myProxies"
+    | "dash.generator"
+    | "dash.redeem"
+    | "dash.cdkHistory"
+    | "dash.usage"
+    | "dash.apiKeys"
+    | "dash.referral"
+    | "dash.security";
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/proxies", label: "My Proxies", icon: Globe2 },
-  { href: "/dashboard/generator", label: "Proxy Generator", icon: Wand2 },
-  { href: "/dashboard/redeem", label: "Redeem CDK", icon: KeyRound },
-  { href: "/dashboard/orders", label: "CDK History", icon: Receipt },
-  { href: "/dashboard/traffic", label: "Usage", icon: Activity },
-  { href: "/dashboard/credentials", label: "API Keys", icon: Code2 },
-  { href: "/dashboard/invite", label: "Referral", icon: Gift },
-  { href: "/dashboard/settings", label: "Account Security", icon: Settings },
+  { href: "/dashboard", labelKey: "dash.overview", icon: LayoutDashboard },
+  { href: "/dashboard/proxies", labelKey: "dash.myProxies", icon: Globe2 },
+  { href: "/dashboard/generator", labelKey: "dash.generator", icon: Wand2 },
+  { href: "/dashboard/redeem", labelKey: "dash.redeem", icon: KeyRound },
+  { href: "/dashboard/orders", labelKey: "dash.cdkHistory", icon: Receipt },
+  { href: "/dashboard/traffic", labelKey: "dash.usage", icon: Activity },
+  { href: "/dashboard/credentials", labelKey: "dash.apiKeys", icon: Code2 },
+  { href: "/dashboard/invite", labelKey: "dash.referral", icon: Gift },
+  { href: "/dashboard/settings", labelKey: "dash.security", icon: Settings },
 ];
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const { t } = useI18n();
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/30 lg:flex">
-      <div className="flex h-16 items-center border-b border-border px-5">
+      <div className="flex h-16 items-center justify-between border-b border-border px-5">
         <Link href="/">
           <Logo />
         </Link>
+        <LocaleSwitcher />
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
         {NAV.map((item) => {
@@ -64,7 +77,7 @@ export function DashboardSidebar() {
               )}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           );
         })}
@@ -78,7 +91,7 @@ export function DashboardSidebar() {
         >
           <Link href="/">
             <ChevronLeft className="h-4 w-4" />
-            Back to site
+            {t("common.back")}
           </Link>
         </Button>
       </div>
@@ -88,6 +101,7 @@ export function DashboardSidebar() {
 
 export function DashboardMobileNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
   return (
     <div className="lg:hidden">
@@ -97,7 +111,7 @@ export function DashboardMobileNav() {
         onClick={() => setOpen((o) => !o)}
         className="gap-2"
       >
-        Menu
+        {t("common.menu")}
       </Button>
       {open && (
         <div className="absolute left-4 right-4 z-40 mt-2 rounded-xl border border-border bg-popover p-2 shadow-xl">
@@ -112,13 +126,11 @@ export function DashboardMobileNav() {
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground"
+                  active ? "bg-primary/10 text-primary" : "text-muted-foreground"
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             );
           })}
