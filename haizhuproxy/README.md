@@ -249,36 +249,164 @@ For third-party direct-connect nodes (`IP:PORT:USER:PASS`) where the gateway can
 
 ## 11. Docker deployment
 
-The fastest path to a running stack:
+The fastest path to a running stack. The script below auto-generates all
+secrets, writes `.env`, builds all 6 services, waits for the API to be
+healthy (migrations run automatically via the entrypoint), and bootstraps
+the first admin.
+
+### 11.1 One-click deploy
+
+```bash
+# ─── 1. Enter the project root ─────────────────────────────────
+cd HaizhuProxy
+
+# ─── 2. Generate .env with random secrets ──────────────────────
+SESSION_SECRET=$(openssl rand -base64 64 | tr -d '\n') && \
+GATEWAY_SHARED_SECRET=$(openssl rand -hex 32) && \
+CONFIG_ENCRYPTION_KEY=$(openssl rand -hex 32) && \
+POSTGRES_PASSWORD=$(openssl rand -hex 16) && \
+TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 16) && \
+cat > .env <<EOF
+NODE_ENV=production
+APP_ENV=production
+LOG_LEVEL=info
+
+# PostgreSQL
+POSTGRES_USER=haizhu
+POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+POSTGRES_DB=haizhuproxy
+DATABASE_URL=postgresql://haizhu:$POSTGRES_PASSWORD@postgres:5432/haizhuproxy
+DATABASE_POOL_MAX=20
+
+# Redis
+REDIS_URL=redis://redis:6379/0
+REDIS_PREFIX=haizhu:
+
+# Auth
+SESSION_SECRET=$SESSION_SECRET
+JWT_ISSUER=haizhuproxy
+SESSION_COOKIE_NAME=hzp_session
+SESSION_TTL_DAYS=7
+PASSWORD_HASH=argon2id
+
+# Web
+WEB_PORT=3000
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
+NEXT_PUBLIC_WEB_BASE_URL=http://localhost:3000
+
+# API
+API_PORT=4000
+API_BASE_URL=http://localhost:4000
+API_CORS_ORIGINS=http://localhost:3000
+
+# Gateway
+GATEWAY_HTTP_PORT=8080
+GATEWAY_SOCKS5_PORT=1080
+GATEWAY_METRICS_PORT=9090
+GATEWAY_API_BASE_URL=http://api:4000
+GATEWAY_SHARED_SECRET=$GATEWAY_SHARED_SECRET
+GATEWAY_MAX_CONNS_PER_USER=100
+GATEWAY_FLUSH_INTERVAL_MS=5000
+
+# Encryption
+CONFIG_ENCRYPTION_KEY=$CONFIG_ENCRYPTION_KEY
+
+# Telegram (optional — configure in Admin → Bot after deploy)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=$TELEGRAM_WEBHOOK_SECRET
+TELEGRAM_SUPPORT_CHAT_ID=
+TELEGRAM_WEBHOOK_PUBLIC_URL=
+
+# Rate limit
+RATE_LIMIT_AUTH_PER_MIN=10
+RATE_LIMIT_API_PER_MIN=600
+
+# Feature flags
+REQUIRE_INVITE_CODE=false
+EMAIL_VERIFICATION_REQUIRED=false
+EOF
+echo "✓ .env generated with random secrets"
+
+# ─── 3. Build + start all services (background) ────────────────
+docker compose up -d --build
+
+# ─── 4. Wait for API readiness (migrations run automatically) ──
+echo "Waiting for API to be ready..."
+for i in $(seq 1 60); do
+  if curl -sf http://localhost:4000/internal/health >/dev/null 2>&1; then
+    echo "✓ API is ready"; break
+  fi
+  [ $i -eq 60 ] && { echo "✗ API startup timed out — check: docker compose logs api"; exit 1; }
+  sleep 2
+done
+
+# ─── 5. Create the first super admin ───────────────────────────
+# Change the email and password below before running.
+docker compose exec -T api node --experimental-strip-types scripts/create-admin.ts \
+  --email=admin@haizhu.io \
+  --password=ChangeMe_Strong_Pass_2026
+
+echo ""
+echo "✓ HaizhuProxy deployed — open http://localhost:3000"
+```
+
+### 11.2 Post-deploy access
+
+| Endpoint | URL | Purpose |
+|---|---|---|
+| Public site | http://localhost:3000 | Landing page, products, pricing, docs |
+| User console | http://localhost:3000/dashboard | Dashboard, CDK redeem, proxy generator, usage |
+| Admin console | http://localhost:3000/admin | Users, nodes, CDK, traffic, settings (RBAC) |
+| API docs | http://localhost:4000/docs | Swagger / OpenAPI UI |
+| HTTP proxy | localhost:8080 | HTTP/HTTPS proxy (user:pass auth) |
+| SOCKS5 proxy | localhost:1080 | SOCKS5 proxy (user:pass auth) |
+| Prometheus metrics | http://localhost:9090/metrics | Gateway metrics |
+| Postgres | localhost:5432 | DB (remove from prod by editing compose) |
+| Redis | localhost:6379 | Cache/counters (remove from prod by editing compose) |
+
+### 11.3 Common operations
+
+```bash
+docker compose ps                   # service status
+docker compose logs -f              # tail all logs
+docker compose logs -f api          # tail one service
+docker compose restart api          # restart one service
+docker compose down                 # stop all (keeps volumes)
+docker compose down -v              # stop + wipe data volumes (destructive)
+docker compose up -d --build        # rebuild after code change
+```
+
+### 11.4 Notes
+
+- **No manual migrations needed** — `docker/entrypoint.api.sh` waits for
+  Postgres, runs forward-only migrations, then starts the API. `docker compose up`
+  is sufficient for a greenfield deploy.
+- **Data persistence** — PostgreSQL and Redis data live in named Docker volumes
+  (`postgres_data`, `redis_data`). `docker compose down` (without `-v`) keeps
+  data intact.
+- **Telegram support** — after deploy, configure the bot in
+  `/admin/bot` (token, support chat ID). The token is AES-256-GCM encrypted at
+  rest; no restart needed.
+- **First build** takes a few minutes (multi-stage builds for Go gateway,
+  Next.js, and Node API). Subsequent builds use Docker layer cache.
+- **Healthchecks** are configured on postgres, redis, api, gateway, and web;
+  restart policy is `unless-stopped` everywhere.
+
+### 11.5 Minimal deploy (manual .env)
+
+If you prefer to write `.env` by hand:
 
 ```bash
 cp .env.example .env
-# Edit .env — set real DATABASE_PASSWORD, SESSION_SECRET,
-# GATEWAY_SHARED_SECRET, CONFIG_ENCRYPTION_KEY at minimum.
+# Edit .env — at minimum set:
+#   POSTGRES_PASSWORD, SESSION_SECRET, GATEWAY_SHARED_SECRET,
+#   CONFIG_ENCRYPTION_KEY  (use: openssl rand -hex 32)
 
-docker compose up -d            # builds + starts all 6 services
-docker compose logs -f api      # tail API logs
+docker compose up -d --build
 
-# Bootstrap the first admin (one-time):
-docker compose exec api node --experimental-strip-types scripts/create-admin.ts \
-  --email=admin@example.com
+docker compose exec -T api node --experimental-strip-types scripts/create-admin.ts \
+  --email=admin@haizhu.io --password=ChangeMe_Strong_Pass_2026
 ```
-
-Services exposed on the host:
-
-| Port | Service |
-|---|---|
-| 3000 | web (Next.js) |
-| 4000 | api (Fastify Control Plane) |
-| 8080 | gateway HTTP proxy |
-| 1080 | gateway SOCKS5 proxy |
-| 9090 | gateway Prometheus metrics |
-| 5432 | postgres (omit from prod by editing compose) |
-| 6379 | redis (omit from prod by editing compose) |
-
-The API container's entrypoint (`docker/entrypoint.api.sh`) waits for Postgres, runs migrations, then starts the server — so `docker compose up` is sufficient for a greenfield deploy.
-
-Healthchecks are configured on postgres, redis, api, gateway, and web; restart policy is `unless-stopped` everywhere.
 
 ## 12. API
 
